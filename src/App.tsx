@@ -25,7 +25,9 @@ import {
   ProjectTaskStatus,
   FormalAlignment,
   ManagerialFeedback,
-  FeedbackAndAlignmentSettings
+  FeedbackAndAlignmentSettings,
+  WeeklyPortfolioSession,
+  DailySession
 } from './types';
 import { 
   MOCK_USERS, 
@@ -39,7 +41,11 @@ import {
   MOCK_MANAGED_PROJECTS,
   MOCK_FORMAL_ALIGNMENTS,
   MOCK_MANAGERIAL_FEEDBACKS,
-  DEFAULT_FEEDBACK_SETTINGS
+  DEFAULT_FEEDBACK_SETTINGS,
+  MOCK_CURRENT_WEEKLY_ALIGNMENT,
+  MOCK_PREVIOUS_WEEKLY_ALIGNMENT,
+  MOCK_INITIAL_DAILY_SESSION,
+  MOCK_DAILY_HISTORY
 } from './data/mockData';
 import {
   validateActionAuthentication,
@@ -106,6 +112,61 @@ export default function App() {
   const [formalAlignments, setFormalAlignments] = useState<FormalAlignment[]>(MOCK_FORMAL_ALIGNMENTS);
   const [managerialFeedbacks, setManagerialFeedbacks] = useState<ManagerialFeedback[]>(MOCK_MANAGERIAL_FEEDBACKS);
   const [feedbackSettings, setFeedbackSettings] = useState<FeedbackAndAlignmentSettings>(DEFAULT_FEEDBACK_SETTINGS);
+
+  // Estado Compartilhado: Alinhamento Semanal (TPL-02) e Daily Operacional (TPL-01)
+  const [weeklySession, setWeeklySession] = useState<WeeklyPortfolioSession>(() => {
+    try {
+      const saved = localStorage.getItem('heal_ops_weekly_session');
+      if (saved) return JSON.parse(saved) as WeeklyPortfolioSession;
+    } catch {
+      // fallback
+    }
+    return MOCK_CURRENT_WEEKLY_ALIGNMENT;
+  });
+
+  const [weeklyHistory, setWeeklyHistory] = useState<WeeklyPortfolioSession[]>([
+    MOCK_PREVIOUS_WEEKLY_ALIGNMENT
+  ]);
+
+  const [dailySession, setDailySession] = useState<DailySession>(() => {
+    try {
+      const saved = localStorage.getItem('heal_ops_daily_session');
+      if (saved) return JSON.parse(saved) as DailySession;
+    } catch {
+      // fallback
+    }
+    return MOCK_INITIAL_DAILY_SESSION;
+  });
+
+  const [dailyHistory, setDailyHistory] = useState<DailySession[]>(MOCK_DAILY_HISTORY);
+
+  const handleUpdateWeeklySession = (updated: WeeklyPortfolioSession) => {
+    setWeeklySession(updated);
+    try {
+      localStorage.setItem('heal_ops_weekly_session', JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleFinalizeWeeklySession = (finalized: WeeklyPortfolioSession) => {
+    handleUpdateWeeklySession(finalized);
+    setWeeklyHistory(prev => [finalized, ...prev.filter(w => w.id !== finalized.id)]);
+  };
+
+  const handleUpdateDailySession = (updated: DailySession) => {
+    setDailySession(updated);
+    try {
+      localStorage.setItem('heal_ops_daily_session', JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleFinalizeDailySession = (finalized: DailySession) => {
+    handleUpdateDailySession(finalized);
+    setDailyHistory(prev => [finalized, ...prev.filter(d => d.id !== finalized.id)]);
+  };
 
   // Parâmetros de Governança, Regras POP-TIN-017 e Fórmulas de Cálculo
   const [popSpec, setPopSpec] = useState<PopSpecification>(DEFAULT_POP_SPEC);
@@ -729,6 +790,19 @@ export default function App() {
               onNavigateToAgente={(prompt) => prompt ? handleOpenAgenteWithPrompt(prompt) : handleRouteChange('agente-gerencial')}
               onOpenTicketById={handleNavigateToTicket}
               onUpdatePanel={handleUpdatePanel}
+              tickets={tickets}
+              technicians={technicians}
+              isDarkMode={isDarkMode}
+              onToggleTheme={handleToggleTheme}
+              weeklySession={weeklySession}
+              previousWeeklySession={MOCK_PREVIOUS_WEEKLY_ALIGNMENT}
+              weeklyHistory={weeklyHistory}
+              onUpdateWeeklySession={handleUpdateWeeklySession}
+              onFinalizeWeeklySession={handleFinalizeWeeklySession}
+              dailySession={dailySession}
+              dailyHistory={dailyHistory}
+              onUpdateDailySession={handleUpdateDailySession}
+              onFinalizeDailySession={handleFinalizeDailySession}
             />
           )}
 

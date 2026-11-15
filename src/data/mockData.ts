@@ -18,7 +18,10 @@ import {
   DevelopmentPlanSummary,
   FormalAlignment,
   ManagerialFeedback,
-  FeedbackAndAlignmentSettings
+  FeedbackAndAlignmentSettings,
+  WeeklyPortfolioSession,
+  DailySession,
+  WeeklyProjectOrGmud
 } from '../types';
 
 export const CURRENT_TIMESTAMP_BRT = '06/11/2026 10:10 (Brasília)';
@@ -370,6 +373,170 @@ export const MOCK_TICKETS: Ticket[] = [
     ],
     followups: [
       { id: 'f1', authorName: 'Fernanda Lima', authorType: 'humana', date: '05/11 18:20', content: 'Espaço ampliado e replicação sincronizada com sucesso. Indicadores atualizados.', isPrivate: false }
+    ]
+  },
+  {
+    id: 48231,
+    title: 'Configuração de redundância VLAN assistencial no Bloco Cirúrgico Sala 04',
+    status: 'em_atendimento',
+    priorityGLPI: 'alta',
+    suggestedPriority: 'P2_ALTA',
+    groupId: 15,
+    groupName: 'Infraestrutura & Redes',
+    technicianId: 102,
+    technicianName: 'Carlos Eduardo Ramos',
+    requesterName: 'Enf. Chefe Beatriz Moraes',
+    category: 'Infraestrutura de Rede / Cabeamento',
+    dateCreation: '2026-11-05T10:15:00-03:00',
+    lastHumanActionDate: '2026-11-06T08:30:00-03:00',
+    dateMod: '2026-11-06T08:30:00-03:00',
+    isWithoutEvolution24h: false,
+    hasNominalTech: true,
+    isGmudOrProject: true,
+    gmudOrProjectCode: 'GMUD-2026-19',
+    hospitalLocation: 'Bloco Cirúrgico — Sala 04',
+    clinicalImpactAssessed: true,
+    evidenceGaps: [],
+    description: 'Ativação de porta redundante LACP no switch assistencial da sala cirúrgica 04 conforme janela aprovada.',
+    tasks: [
+      { id: 't1', description: 'Backup da configuração ativa do switch core', status: 'concluida', assignedTo: 'Carlos Eduardo Ramos', date: '05/11 18:00' }
+    ],
+    followups: [
+      { id: 'f1', authorName: 'Carlos Eduardo Ramos', authorType: 'humana', date: '06/11 08:30', content: 'Porta configurada em modo trunk redundante; aguardando teste final com equipe cirúrgica.', isPrivate: false }
+    ]
+  },
+  {
+    id: 48170,
+    title: 'Aguardando fabricante PACS: troca de controladora SSD em garantia do Storage Secundário',
+    status: 'pendente',
+    priorityGLPI: 'alta',
+    suggestedPriority: 'P2_ALTA',
+    groupId: 12,
+    groupName: 'Sistemas Hospitalares',
+    technicianId: 104,
+    technicianName: 'Fernanda Lima',
+    requesterName: 'Dr. Marcos Vinícius (CDI)',
+    category: 'Sistemas de Imagem / PACS',
+    dateCreation: '2026-11-02T09:10:00-03:00',
+    lastHumanActionDate: '2026-11-05T14:00:00-03:00',
+    dateMod: '2026-11-05T14:00:00-03:00',
+    isWithoutEvolution24h: false,
+    hasNominalTech: true,
+    isPendingExternal: true,
+    externalPendingReason: 'Aguardando envio de peça pelo fabricante StorageMed (Protocolo #EXT-9012)',
+    hospitalLocation: 'Data Center Primário / CDI',
+    clinicalImpactAssessed: true,
+    evidenceGaps: [],
+    description: 'Controladora secundária operando em modo degradado com redundância preservada; chamado aberto junto ao suporte N3 do fabricante.',
+    tasks: [],
+    followups: [
+      { id: 'f1', authorName: 'Fernanda Lima', authorType: 'humana', date: '05/11 14:00', content: 'Fabricante confirmou despacho da controladora sob protocolo #EXT-9012.', isPrivate: false }
+    ]
+  },
+  {
+    id: 48162,
+    title: 'Ajuste de perfil de acesso médico residente na prescrição Tasy — Ala Pediátrica',
+    status: 'novo',
+    priorityGLPI: 'media',
+    suggestedPriority: 'P3_MEDIA',
+    groupId: 12,
+    groupName: 'Sistemas Hospitalares',
+    technicianId: undefined,
+    technicianName: undefined,
+    requesterName: 'Coordenação Médica Pediátrica',
+    category: 'Prontuário Eletrônico / Prescrição',
+    dateCreation: '2026-11-05T15:20:00-03:00',
+    lastHumanActionDate: '2026-11-05T15:20:00-03:00',
+    dateMod: '2026-11-05T15:20:00-03:00',
+    isWithoutEvolution24h: false,
+    hasNominalTech: false,
+    hospitalLocation: 'Pediatria — 1º Andar',
+    clinicalImpactAssessed: true,
+    evidenceGaps: ['Sem técnico nominal atribuído'],
+    description: 'Liberação de regra de dupla checagem para residentes recém-admitidos na ala pediátrica.',
+    tasks: [],
+    followups: []
+  },
+  {
+    id: 48045,
+    title: 'Reabertura: Instabilidade de impressão de etiquetas de coleta no Laboratório Central',
+    status: 'em_atendimento',
+    priorityGLPI: 'alta',
+    suggestedPriority: 'P2_ALTA',
+    groupId: 18,
+    groupName: 'Suporte Presencial Assistencial',
+    technicianId: 103,
+    technicianName: 'Rafael Albuquerque',
+    requesterName: 'Biomédica Carla Teixeira',
+    category: 'Hardware Assistencial / Impressão Térmica',
+    dateCreation: '2026-11-01T08:00:00-03:00',
+    lastHumanActionDate: '2026-11-06T07:50:00-03:00',
+    dateMod: '2026-11-06T07:50:00-03:00',
+    isWithoutEvolution24h: false,
+    hasNominalTech: true,
+    isReopened: true,
+    hospitalLocation: 'Laboratório Central — Térreo',
+    clinicalImpactAssessed: true,
+    evidenceGaps: [],
+    description: 'Chamado solucionado em 03/11 e reaberto pelo laboratório em 06/11 após novo travamento no spooler de etiquetas.',
+    tasks: [],
+    followups: [
+      { id: 'f1', authorName: 'Rafael Albuquerque', authorType: 'humana', date: '06/11 07:50', content: 'Reavaliando driver USB/Rede e firmware da impressora de bancada 02.', isPrivate: false }
+    ]
+  },
+  {
+    id: 47952,
+    title: 'Renovação de tokens criptográficos A3 da equipe de plantão cirúrgico',
+    status: 'fechado',
+    priorityGLPI: 'media',
+    suggestedPriority: 'P3_MEDIA',
+    groupId: 18,
+    groupName: 'Suporte Presencial Assistencial',
+    technicianId: 103,
+    technicianName: 'Rafael Albuquerque',
+    requesterName: 'Diretoria Clínica',
+    category: 'Acessos & Segurança',
+    dateCreation: '2026-10-31T09:00:00-03:00',
+    lastHumanActionDate: '2026-11-05T16:40:00-03:00',
+    dateMod: '2026-11-05T16:40:00-03:00',
+    solvedAt: '2026-11-05T15:10:00-03:00',
+    closedAt: '2026-11-05T16:40:00-03:00',
+    isWithoutEvolution24h: false,
+    hasNominalTech: true,
+    hospitalLocation: 'Centro Cirúrgico',
+    clinicalImpactAssessed: true,
+    evidenceGaps: [],
+    description: 'Emissão e validação de assinatura digital A3 no Tasy para 6 cirurgiões.',
+    tasks: [],
+    followups: [
+      { id: 'f1', authorName: 'Rafael Albuquerque', authorType: 'humana', date: '05/11 16:40', content: 'Tokens testados em produção e validados pelos 6 médicos.', isPrivate: false }
+    ]
+  },
+  {
+    id: 47980,
+    title: 'Auditoria e limpeza de fila de mensageria HL7 do módulo de exames laboratoriais',
+    status: 'solucionado',
+    priorityGLPI: 'media',
+    suggestedPriority: 'P3_MEDIA',
+    groupId: 12,
+    groupName: 'Sistemas Hospitalares',
+    technicianId: 101,
+    technicianName: 'Mariana Costa',
+    requesterName: 'Coordenação Laboratorial',
+    category: 'Integrações de Farmácia & Estoque',
+    dateCreation: '2026-11-04T08:40:00-03:00',
+    lastHumanActionDate: '2026-11-05T17:45:00-03:00',
+    dateMod: '2026-11-05T17:45:00-03:00',
+    solvedAt: '2026-11-05T17:45:00-03:00',
+    isWithoutEvolution24h: false,
+    hasNominalTech: true,
+    hospitalLocation: 'Laboratório / Tasy Interface',
+    clinicalImpactAssessed: true,
+    evidenceGaps: [],
+    description: 'Mensagens travadas em deadlock reprocessadas sem perda de resultados.',
+    tasks: [],
+    followups: [
+      { id: 'f1', authorName: 'Mariana Costa', authorType: 'humana', date: '05/11 17:45', content: 'Fila zerada e monitoramento estabilizado.', isPrivate: false }
     ]
   }
 ];
@@ -2446,4 +2613,586 @@ export const DEFAULT_FEEDBACK_SETTINGS: FeedbackAndAlignmentSettings = {
     { id: 'LIVRE', label: 'Registro Livre de Alinhamento', isEnabled: true }
   ]
 };
+
+// ==========================================
+// DADOS DE DEMONSTRAÇÃO: ALINHAMENTO SEMANAL (TPL-02) E DAILY OPERACIONAL (TPL-01)
+// ==========================================
+
+export const MOCK_PROJECTS_GMUDS_WEEKLY: WeeklyProjectOrGmud[] = [
+  {
+    id: 'pgm-01',
+    code: 'PRJ-PACS-01',
+    title: 'Expansão do Storage PACS & Homologação de Laudos CDI',
+    type: 'PROJETO',
+    responsible: 'Fernanda Lima',
+    phaseOrStatus: 'Fase 3 — Teste de Carga em andamento (68%)',
+    deadline: '25/11/2026',
+    riskOrAttention: 'Aguardando envio de controladora SSD pelo fabricante (#48170)',
+    relatedTicketId: 48204,
+    isRelevantActive: true
+  },
+  {
+    id: 'pgm-02',
+    code: 'GMUD-2026-19',
+    title: 'Ativação de Redundância LACP VLAN Assistencial — Bloco Cirúrgico Sala 04',
+    type: 'GMUD',
+    responsible: 'Carlos Eduardo Ramos',
+    phaseOrStatus: 'Janela aprovada / Validação final',
+    deadline: '07/11/2026',
+    riskOrAttention: 'Executar fora de horário cirúrgico eletivo',
+    relatedTicketId: 48231,
+    isRelevantActive: true
+  }
+];
+
+export const MOCK_PREVIOUS_WEEKLY_ALIGNMENT: WeeklyPortfolioSession = {
+  id: 'wa-2026-w44',
+  weekLabel: 'Semana 44/2026',
+  previousWeekPeriod: '19/10/2026 a 25/10/2026',
+  currentWeekPeriod: '26/10/2026 a 01/11/2026',
+  meetingDate: '26/10/2026',
+  meetingTime: '09:00',
+  managerName: 'Henrique Vasconcelos',
+  participants: [
+    'Henrique Vasconcelos',
+    'Rafael Albuquerque',
+    'Mariana Costa',
+    'Carlos Eduardo Ramos',
+    'Paula Nogueira'
+  ],
+  status: 'FINALIZADO',
+  currentStepIndex: 7,
+  referencesConfigured: true,
+  technicalReferences: [
+    {
+      areaKey: 'SUPORTE_TECNICO',
+      areaLabel: 'Suporte Técnico',
+      referenceTechnicianId: 103,
+      referenceName: 'Rafael Albuquerque',
+      deliveries: 'Padronização de impressoras térmicas do Centro Cirúrgico e troca de 6 tokens A3.',
+      pendings: 'Cabeça térmica Zebra PA (#48098) aguardando peça.',
+      impediments: 'Estoque mínimo de cabeças térmicas de reposição.',
+      priorities: 'Estabilizar impressão assistencial em PA e UTI.',
+      notes: 'Referência da semana anterior mantida.'
+    },
+    {
+      areaKey: 'SISTEMAS',
+      areaLabel: 'Sistemas',
+      referenceTechnicianId: 101,
+      referenceName: 'Mariana Costa',
+      deliveries: 'Estabilização de mensageria HL7 da Farmácia e replicação BI.',
+      pendings: 'Monitoramento de timeout na prescrição obstétrica.',
+      impediments: 'Dependência de janela de validação com farmácia clínica.',
+      priorities: 'Zerar filas de integração Tasy/HL7.',
+      notes: ''
+    },
+    {
+      areaKey: 'INFRAESTRUTURA',
+      areaLabel: 'Infraestrutura',
+      referenceTechnicianId: 102,
+      referenceName: 'Carlos Eduardo Ramos',
+      deliveries: 'Certificação de cabeamento do Pronto Atendimento Infantil.',
+      pendings: 'Troca de transceiver SFP na UTI Adulto.',
+      impediments: 'Janela restrita em áreas de terapia intensiva.',
+      priorities: 'Garantir redundância de switches assistenciais.',
+      notes: ''
+    },
+    {
+      areaKey: 'GESTAO',
+      areaLabel: 'Gestão',
+      referenceTechnicianId: 4802,
+      referenceName: 'Paula Nogueira',
+      deliveries: 'Alinhamento de escalas e cobrança de SLA ao fornecedor PACS.',
+      pendings: 'Renegociação de retorno N3 StorageMed.',
+      impediments: 'Aguardando retorno formal do gerente de contas.',
+      priorities: 'Acompanhar indicadores POP-TIN-017 e cobertura de plantão.',
+      notes: ''
+    }
+  ],
+  goals: [
+    {
+      id: 'goal-w44-1',
+      description: 'Manter tempo médio de resposta presencial assistencial abaixo de 15 min',
+      indicator: 'Tempo 1ª resposta assistencial',
+      expectedValue: '≤ 15 min',
+      currentProgressValue: '11 min (Atingida)',
+      progressStatus: 'ATINGIDA',
+      responsible: 'Rafael Albuquerque',
+      deadline: '01/11/2026',
+      completionCriterion: 'Amostragem semanal dos chamados de UTI e PA'
+    }
+  ],
+  portfolioItems: [
+    {
+      ticketId: 47952,
+      title: 'Renovação de tokens criptográficos A3 da equipe de plantão cirúrgico',
+      currentGlpiStatus: 'fechado',
+      targetGlpiStatus: 'Solucionado/Fechado (Mantido)',
+      priorityClass: 'ENCERRADO',
+      category: 'Acessos & Segurança',
+      area: 'Suporte Presencial Assistencial',
+      technicianName: 'Rafael Albuquerque',
+      requesterName: 'Diretoria Clínica',
+      openingDate: '31/10/2026 09:00',
+      lastHumanActionDate: '05/11/2026 16:40',
+      includedAt: '26/10/2026',
+      includedBy: 'Henrique Vasconcelos',
+      completedAt: '05/11/2026 15:10',
+      dailyDatesAppeared: ['27/10/2026', '28/10/2026', '05/11/2026'],
+      statusInPortfolio: 'CONCLUIDA'
+    },
+    {
+      ticketId: 48045,
+      title: 'Reabertura: Instabilidade de impressão de etiquetas de coleta no Laboratório Central',
+      currentGlpiStatus: 'em_atendimento',
+      targetGlpiStatus: 'Em Atendimento (Atribuído)',
+      priorityClass: 'PRIORIDADE_SEMANA',
+      category: 'Hardware Assistencial / Impressão Térmica',
+      area: 'Suporte Presencial Assistencial',
+      technicianName: 'Rafael Albuquerque',
+      requesterName: 'Biomédica Carla Teixeira',
+      openingDate: '01/11/2026 08:00',
+      lastHumanActionDate: '06/11/2026 07:50',
+      includedAt: '26/10/2026',
+      includedBy: 'Henrique Vasconcelos',
+      completedAt: '03/11/2026',
+      dailyDatesAppeared: ['27/10/2026', '03/11/2026'],
+      statusInPortfolio: 'REABERTA',
+      managerNotes: 'Concluído em 03/11 e reaberto pelo usuário em 06/11.'
+    }
+  ],
+  plannedTicketIds: [],
+  pendingReviews: [
+    {
+      id: 'pr-w44-1',
+      ticketId: 48098,
+      title: 'Impressora térmica de pulseiras de identificação travando na Triagem PA',
+      category: 'PERSISTENTE',
+      responsible: 'Lucas Mendes',
+      area: 'Suporte Presencial Assistencial',
+      daysPending: 2,
+      lastUpdate: '04/11/2026 15:30',
+      managerDecision: 'REPLANEJAR',
+      managerNote: 'Remanejar impressora reserva imediatamente enquanto peça chega.'
+    }
+  ],
+  agreements: [
+    {
+      id: 'wa-agr-prev-1',
+      category: 'EQUIPE',
+      description: 'Garantir registro de acompanhamento humano no GLPI antes das 17h nos chamados assistenciais',
+      responsible: 'Mariana Costa',
+      deadline: '01/11/2026',
+      completionCriterion: 'Zero chamados de sistemas sem log diário',
+      status: 'CONCLUIDO',
+      evidence: 'Auditoria POP-TIN-017 sem alertas de Sistemas na semana',
+      notes: ''
+    },
+    {
+      id: 'wa-agr-prev-2',
+      category: 'GESTAO',
+      description: 'Cobrar retorno formal do fabricante StorageMed sobre envio da controladora SSD',
+      responsible: 'Dr. Roberto Silveira',
+      deadline: '04/11/2026',
+      completionCriterion: 'Protocolo e prazo de entrega registrados',
+      status: 'VENCIDO',
+      evidence: 'Aguardando confirmação logística',
+      notes: 'Transportar pendência para a semana atual.'
+    }
+  ],
+  projectsOrGmuds: [],
+  syncPending: true,
+  lastSavedAt: '26/10/2026 10:15',
+  finalizedAt: '26/10/2026 10:15'
+};
+
+export const MOCK_CURRENT_WEEKLY_ALIGNMENT: WeeklyPortfolioSession = {
+  id: 'wa-2026-w45',
+  weekLabel: 'Semana 45/2026',
+  previousWeekPeriod: '26/10/2026 a 01/11/2026',
+  currentWeekPeriod: '02/11/2026 a 08/11/2026',
+  meetingDate: '06/11/2026',
+  meetingTime: '09:00',
+  managerName: 'Henrique Vasconcelos',
+  participants: [
+    'Henrique Vasconcelos',
+    'Rafael Albuquerque',
+    'Mariana Costa',
+    'Carlos Eduardo Ramos',
+    'Fernanda Lima',
+    'Paula Nogueira'
+  ],
+  status: 'RASCUNHO',
+  currentStepIndex: 0,
+  referencesConfigured: true,
+  technicalReferences: [
+    {
+      areaKey: 'SUPORTE_TECNICO',
+      areaLabel: 'Suporte Técnico',
+      referenceTechnicianId: 103,
+      referenceName: 'Rafael Albuquerque',
+      deliveries: 'Renovação dos 6 tokens A3 cirúrgicos e atendimento emergencial na UTI Adulto.',
+      pendings: 'Zebra ZD510 Triagem PA (#48098) aguardando substituição de cabeça térmica.',
+      impediments: 'Dependência de reposição de cabeças térmicas no almoxarifado técnico.',
+      priorities: 'Estabilizar telemetria UTI leitos 09-14 (#48219) e impressão no Laboratório (#48045).',
+      notes: 'Lucas Mendes em apoio de contingência no Pronto Atendimento.'
+    },
+    {
+      areaKey: 'SISTEMAS',
+      areaLabel: 'Sistemas',
+      referenceTechnicianId: 101,
+      referenceName: 'Mariana Costa',
+      deliveries: 'Fila HL7 laboratorial normalizada (#47980) e replicação BI restaurada (#47990).',
+      pendings: 'Auditoria física de 2 lotes de Meropenem com a Farmácia Central (#48155).',
+      impediments: 'Lentidão no storage PACS aguardando retorno do fabricante (#48170).',
+      priorities: 'Assumir e estabilizar prescrição Tasy no Centro Obstétrico (#48191).',
+      notes: 'Monitoramento preventivo após atualização Tasy v3.4.'
+    },
+    {
+      areaKey: 'INFRAESTRUTURA',
+      areaLabel: 'Infraestrutura',
+      referenceTechnicianId: 102,
+      referenceName: 'Carlos Eduardo Ramos',
+      deliveries: 'Certificação do ponto de rede da triagem pediátrica (#48180).',
+      pendings: 'Substituição de transceiver SFP na VLAN 104 da UTI Adulto.',
+      impediments: 'Janela assistencial controlada para intervenção no Bloco Cirúrgico Sala 04.',
+      priorities: 'Concluir redundância LACP GMUD-2026-19 (#48231) e apoio na UTI (#48219).',
+      notes: ''
+    },
+    {
+      areaKey: 'GESTAO',
+      areaLabel: 'Gestão',
+      referenceTechnicianId: 4802,
+      referenceName: 'Paula Nogueira',
+      deliveries: 'Revisão dos indicadores POP-TIN-017 e alinhamento com diretoria médica.',
+      pendings: 'Escalonamento com StorageMed (Protocolo #EXT-9012).',
+      impediments: 'Prazo logístico de terceiros fora do controle direto da TI.',
+      priorities: 'Destravar compra de peças de contingência e manter carteira de 5 prioridades.',
+      notes: 'Grupo 48 atua em apoio direto sem exclusão dos indicadores nominais.'
+    }
+  ],
+  goals: [
+    {
+      id: 'goal-w45-1',
+      description: 'Eliminar chamados assistenciais críticos sem técnico nominal em menos de 30 minutos',
+      indicator: 'Chamados críticos sem técnico nominal',
+      expectedValue: '0 chamados >30min',
+      currentProgressValue: '2 em aberto (#48191, #48162)',
+      progressStatus: 'EM_ANDAMENTO',
+      responsible: 'Mariana Costa / Paula Nogueira',
+      deadline: '08/11/2026',
+      completionCriterion: 'Painel de triagem sem chamados assistenciais sem responsável'
+    },
+    {
+      id: 'goal-w45-2',
+      description: 'Manter conformidade documental POP-TIN-017 acima de 90% nos chamados encerrados',
+      indicator: 'Índice de Qualidade Documental',
+      expectedValue: '≥ 90%',
+      currentProgressValue: '88.5%',
+      progressStatus: 'EM_ANDAMENTO',
+      responsible: 'Henrique Vasconcelos / Equipe',
+      deadline: '08/11/2026',
+      completionCriterion: 'Auditoria semanal das 04h com evidência humana válida'
+    }
+  ],
+  portfolioItems: [
+    {
+      ticketId: 48219,
+      title: 'Falha de transmissão de telemetria dos monitores cardíacos — Leitos 09 a 14',
+      currentGlpiStatus: 'em_atendimento',
+      targetGlpiStatus: 'Em Atendimento (Atribuído)',
+      priorityClass: 'PRIORIDADE_SEMANA',
+      category: 'Equipamentos Médicos / Monitorização',
+      area: 'Suporte Presencial Assistencial',
+      technicianName: 'Rafael Albuquerque',
+      requesterName: 'Enfermagem UTI Adulto',
+      openingDate: '06/11/2026 06:15',
+      lastHumanActionDate: '06/11/2026 08:45',
+      includedAt: '06/11/2026',
+      includedBy: 'Henrique Vasconcelos',
+      dailyDatesAppeared: ['06/11/2026'],
+      statusInPortfolio: 'ATIVA'
+    },
+    {
+      ticketId: 48191,
+      title: 'Chamado sem técnico nominal: Travamento da prescrição eletrônica Tasy no Centro Obstétrico',
+      currentGlpiStatus: 'novo',
+      targetGlpiStatus: 'Em Atendimento (Atribuído)',
+      priorityClass: 'PRIORIDADE_SEMANA',
+      category: 'Prontuário Eletrônico / Prescrição',
+      area: 'Sistemas Hospitalares',
+      technicianName: 'Sem técnico nominal',
+      requesterName: 'Coord. Enfermagem Obstétrica',
+      openingDate: '06/11/2026 07:40',
+      lastHumanActionDate: '06/11/2026 07:40',
+      includedAt: '06/11/2026',
+      includedBy: 'Henrique Vasconcelos',
+      dailyDatesAppeared: ['06/11/2026'],
+      statusInPortfolio: 'ATIVA'
+    },
+    {
+      ticketId: 48204,
+      title: 'Lentidão severa na abertura de laudos radiológicos no visualizador PACS',
+      currentGlpiStatus: 'em_atendimento',
+      targetGlpiStatus: 'Em Atendimento (Atribuído)',
+      priorityClass: 'PRIORIDADE_SEMANA',
+      category: 'Sistemas de Imagem / PACS',
+      area: 'Sistemas Hospitalares',
+      technicianName: 'Fernanda Lima',
+      requesterName: 'Radiologia CDI',
+      openingDate: '05/11/2026 14:30',
+      lastHumanActionDate: '05/11/2026 17:10',
+      includedAt: '06/11/2026',
+      includedBy: 'Henrique Vasconcelos',
+      dailyDatesAppeared: ['06/11/2026'],
+      statusInPortfolio: 'ATIVA'
+    },
+    {
+      ticketId: 48231,
+      title: 'Configuração de redundância VLAN assistencial no Bloco Cirúrgico Sala 04',
+      currentGlpiStatus: 'em_atendimento',
+      targetGlpiStatus: 'Em Atendimento (Atribuído)',
+      priorityClass: 'PRIORIDADE_SEMANA',
+      category: 'Infraestrutura de Rede / Cabeamento',
+      area: 'Infraestrutura & Redes',
+      technicianName: 'Carlos Eduardo Ramos',
+      requesterName: 'Enf. Chefe Beatriz Moraes',
+      openingDate: '05/11/2026 10:15',
+      lastHumanActionDate: '06/11/2026 08:30',
+      includedAt: '06/11/2026',
+      includedBy: 'Henrique Vasconcelos',
+      dailyDatesAppeared: ['06/11/2026'],
+      statusInPortfolio: 'ATIVA'
+    },
+    {
+      ticketId: 47980,
+      title: 'Auditoria e limpeza de fila de mensageria HL7 do módulo de exames laboratoriais',
+      currentGlpiStatus: 'solucionado',
+      targetGlpiStatus: 'Solucionado/Fechado (Mantido)',
+      priorityClass: 'ENCERRADO',
+      category: 'Integrações de Farmácia & Estoque',
+      area: 'Sistemas Hospitalares',
+      technicianName: 'Mariana Costa',
+      requesterName: 'Coordenação Laboratorial',
+      openingDate: '04/11/2026 08:40',
+      lastHumanActionDate: '05/11/2026 17:45',
+      includedAt: '04/11/2026',
+      includedBy: 'Henrique Vasconcelos',
+      completedAt: '05/11/2026 17:45',
+      dailyDatesAppeared: ['04/11/2026', '05/11/2026'],
+      statusInPortfolio: 'CONCLUIDA'
+    }
+  ],
+  plannedTicketIds: [48155, 48112, 48162],
+  pendingReviews: [
+    {
+      id: 'pr-w45-1',
+      ticketId: 48098,
+      title: 'Impressora térmica de pulseiras de identificação travando na Triagem PA',
+      category: 'PERSISTENTE',
+      responsible: 'Lucas Mendes',
+      area: 'Suporte Presencial Assistencial',
+      daysPending: 2,
+      lastUpdate: '04/11/2026 15:30',
+      managerDecision: 'REPLANEJAR',
+      managerNote: 'Instalar equipamento de contingência hoje até 10h30.'
+    },
+    {
+      id: 'pr-w45-2',
+      ticketId: 48170,
+      title: 'Troca de controladora SSD em garantia do Storage Secundário PACS',
+      category: 'TERCEIROS',
+      responsible: 'Fernanda Lima',
+      area: 'Sistemas Hospitalares',
+      daysPending: 4,
+      lastUpdate: '05/11/2026 14:00',
+      externalDependencyLabel: 'Fornecedor StorageMed · Protocolo #EXT-9012',
+      managerDecision: 'MANTER_PENDENTE',
+      managerNote: 'Dependência externa monitorada com protocolo formal; equipe sem pendência interna.'
+    },
+    {
+      id: 'pr-w45-3',
+      ticketId: 48045,
+      title: 'Reabertura: Instabilidade de impressão de etiquetas no Laboratório Central',
+      category: 'REABERTA',
+      responsible: 'Rafael Albuquerque',
+      area: 'Suporte Presencial Assistencial',
+      daysPending: 1,
+      lastUpdate: '06/11/2026 07:50',
+      managerDecision: 'DEFINIR_PROXIMO_PASSO',
+      managerNote: 'Avaliar substituição da impressora de bancada se firmware não estabilizar.'
+    },
+    {
+      id: 'pr-w45-4',
+      title: 'Cobrar retorno formal do fabricante StorageMed (acordo vencido da Semana 44)',
+      category: 'ACORDO_VENCIDO',
+      responsible: 'Dr. Roberto Silveira',
+      area: 'Grupo 48 Gestão',
+      daysPending: 2,
+      lastUpdate: '04/11/2026',
+      managerDecision: 'ESCALONAR_GESTAO',
+      managerNote: 'Reunião com gerente de contas agendada para 11h00.'
+    }
+  ],
+  agreements: [
+    {
+      id: 'wa-agr-1',
+      category: 'EQUIPE',
+      description: 'Assumir nominalmente o chamado #48191 e validar aprazamento no Centro Obstétrico',
+      responsible: 'Mariana Costa',
+      deadline: '06/11/2026 09:30',
+      completionCriterion: 'Técnico atribuído e teste sem timeout registrado no GLPI',
+      status: 'EM_ANDAMENTO',
+      evidence: 'Chamado #48191 em triagem imediata',
+      notes: ''
+    },
+    {
+      id: 'wa-agr-2',
+      category: 'GESTAO',
+      description: 'Aprovar aquisição emergencial de 3 cabeças térmicas Zebra ZD510 de reserva',
+      responsible: 'Paula Nogueira',
+      deadline: '07/11/2026 17:00',
+      completionCriterion: 'Requisição de compra aprovada junto a Suprimentos',
+      status: 'PENDENTE',
+      evidence: '',
+      notes: ''
+    },
+    {
+      id: 'wa-agr-3',
+      category: 'DEPENDENCIA_EXTERNA',
+      description: 'Entrega e instalação da controladora SSD pelo fabricante StorageMed (#EXT-9012)',
+      responsible: 'StorageMed / Acompanhamento Dr. Roberto',
+      deadline: '08/11/2026 18:00',
+      completionCriterion: 'Peça entregue no Data Center e pool RAID reconstituído',
+      status: 'EM_ANDAMENTO',
+      evidence: 'Protocolo #EXT-9012 registrado',
+      notes: 'Acompanhar rastreio logístico diariamente.',
+      carriedOverFromPrevious: true
+    }
+  ],
+  projectsOrGmuds: MOCK_PROJECTS_GMUDS_WEEKLY,
+  syncPending: true,
+  lastSavedAt: '06/11/2026 08:40'
+};
+
+export const MOCK_INITIAL_DAILY_SESSION: DailySession = {
+  id: 'daily-2026-11-06',
+  weeklyAlignmentId: 'wa-2026-w45',
+  weekLabel: 'Semana 45/2026',
+  date: '06/11/2026',
+  desiredTime: '08:30',
+  actualTime: '09:00',
+  managerName: 'Henrique Vasconcelos',
+  participants: [
+    'Henrique Vasconcelos',
+    'Rafael Albuquerque',
+    'Mariana Costa',
+    'Carlos Eduardo Ramos',
+    'Lucas Mendes',
+    'Fernanda Lima'
+  ],
+  status: 'RASCUNHO',
+  currentStepIndex: 0,
+  inheritedReferences: MOCK_CURRENT_WEEKLY_ALIGNMENT.technicalReferences,
+  inheritedGoals: MOCK_CURRENT_WEEKLY_ALIGNMENT.goals,
+  prioritiesOfDay: [
+    {
+      id: 'd-act-1',
+      description: 'Normalizar uplink da telemetria cardíaca leitos 12-14 na UTI Adulto',
+      responsible: 'Rafael Albuquerque / Carlos Eduardo Ramos',
+      deadline: 'Hoje 11:00',
+      status: 'EM_ANDAMENTO',
+      completionCriterion: 'Monitoramento contínuo por 30 min sem perda de pacotes',
+      relatedTicketId: 48219
+    },
+    {
+      id: 'd-act-2',
+      description: 'Assunção nominal e correção de timeout na prescrição do Centro Obstétrico',
+      responsible: 'Mariana Costa',
+      deadline: 'Hoje 09:30',
+      status: 'PENDENTE',
+      completionCriterion: 'Confirmação da coordenação de enfermagem obstétrica',
+      relatedTicketId: 48191
+    },
+    {
+      id: 'd-act-3',
+      description: 'Instalar impressora térmica de contingência na Triagem PA',
+      responsible: 'Lucas Mendes',
+      deadline: 'Hoje 10:30',
+      status: 'PENDENTE',
+      completionCriterion: 'Impressão de 5 pulseiras Datamatrix legíveis',
+      relatedTicketId: 48098
+    }
+  ],
+  impediments: [
+    {
+      id: 'imp-1',
+      title: 'Aguardando despacho da controladora SSD pelo fabricante StorageMed (#48170)',
+      classification: 'EXTERNA',
+      owner: 'Fornecedor StorageMed (Acomp. Dr. Roberto)',
+      impact: 'Redundância secundária do PACS operando em modo degradado',
+      nextStep: 'Confirmar código de rastreio às 11h00',
+      relatedTicketId: 48170
+    },
+    {
+      id: 'imp-2',
+      title: 'Aprovação de estoque mínimo de cabeças térmicas Zebra no almoxarifado',
+      classification: 'GESTAO',
+      owner: 'Paula Nogueira',
+      impact: 'Risco de falta de contingência para impressoras de pulseira do PA',
+      nextStep: 'Validar pedido emergencial junto a Suprimentos',
+      relatedTicketId: 48098
+    }
+  ],
+  challenge: {
+    isActive: false,
+    title: 'Automação de alerta preventivo de latência no visualizador PACS',
+    problem: 'Identificar degradação de IOPS antes do impacto nos laudos radiológicos.',
+    proposedSolution: 'Coleta leve de métricas do pool DICOM com gatilho para o painel de monitoramento.',
+    participants: ['Fernanda Lima', 'Carlos Eduardo Ramos'],
+    currentStage: 'ANALISAR',
+    evidences: 'Baseline inicial coletado no nó 2 do cluster.',
+    status: 'PAUSADO',
+    result: ''
+  },
+  agreementsReviewed: [],
+  newActions: [],
+  fridayReadyForNextWeek: false,
+  syncPending: true,
+  lastSavedAt: '06/11/2026 09:05'
+};
+
+export const MOCK_DAILY_HISTORY: DailySession[] = [
+  {
+    ...MOCK_INITIAL_DAILY_SESSION,
+    id: 'daily-2026-11-05',
+    date: '05/11/2026',
+    desiredTime: '08:30',
+    actualTime: '08:35',
+    status: 'FINALIZADA',
+    finalizedAt: '05/11/2026 08:52',
+    lastSavedAt: '05/11/2026 08:52',
+    prioritiesOfDay: [
+      {
+        id: 'd5-1',
+        description: 'Expansão de 100GB no tablespace Oracle do BI (#47990)',
+        responsible: 'Fernanda Lima',
+        deadline: '05/11 18:00',
+        status: 'CONCLUIDO',
+        completionCriterion: 'Job CDC sincronizado',
+        relatedTicketId: 47990
+      },
+      {
+        id: 'd5-2',
+        description: 'Limpeza de fila HL7 do laboratório (#47980)',
+        responsible: 'Mariana Costa',
+        deadline: '05/11 18:00',
+        status: 'CONCLUIDO',
+        completionCriterion: 'Zero mensagens em erro',
+        relatedTicketId: 47980
+      }
+    ]
+  }
+];
+
 

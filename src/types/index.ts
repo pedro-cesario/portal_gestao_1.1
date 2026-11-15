@@ -65,12 +65,20 @@ export interface Ticket {
   groupName: string;
   technicianId?: number;
   technicianName?: string;
+  requesterName?: string;
   category: string;
   dateCreation: string; // ISO
   lastHumanActionDate: string; // última ação humana comprovada
   dateMod: string; // data de modificação técnica no GLPI (NUNCA interpretar isoladamente como ação humana!)
+  solvedAt?: string; // ISO quando solucionado
+  closedAt?: string; // ISO quando fechado
   isWithoutEvolution24h: boolean;
   hasNominalTech: boolean;
+  isReopened?: boolean;
+  isPendingExternal?: boolean;
+  externalPendingReason?: string;
+  isGmudOrProject?: boolean;
+  gmudOrProjectCode?: string;
   hospitalLocation: string; // Bloco Cirúrgico, UTI Adulto, Farmácia Central, etc.
   clinicalImpactAssessed: boolean;
   evidenceGaps: string[];
@@ -872,4 +880,459 @@ export interface FeedbackAndAlignmentSettings {
   archivingBookDefault: string;
   categoriesConfig: { id: AlignmentCategory; label: string; isEnabled: boolean }[];
 }
+
+// ==========================================
+// PARTE D: ALINHAMENTO SEMANAL (TPL-02) E DAILY OPERACIONAL (TPL-01) INTEGRADOS
+// ==========================================
+
+export type TechnicalAreaKey = 'SUPORTE_TECNICO' | 'SISTEMAS' | 'INFRAESTRUTURA' | 'GESTAO';
+
+export interface TechnicalAreaReference {
+  areaKey: TechnicalAreaKey;
+  areaLabel: string;
+  referenceTechnicianId?: number;
+  referenceName: string;
+  deliveries: string;
+  pendings: string;
+  impediments: string;
+  priorities: string;
+  notes: string;
+}
+
+export type WeeklyGoalProgressStatus = 'NAO_INICIADA' | 'EM_ANDAMENTO' | 'ATINGIDA' | 'PARCIAL' | 'NAO_ATINGIDA';
+
+export interface WeeklyGoal {
+  id: string;
+  description: string;
+  indicator: string;
+  expectedValue: string;
+  currentProgressValue?: string;
+  progressStatus: WeeklyGoalProgressStatus;
+  responsible: string;
+  deadline: string;
+  completionCriterion: string;
+}
+
+export type WeeklyPortfolioItemStatus = 'ATIVA' | 'CONCLUIDA' | 'REABERTA' | 'HISTORICO';
+
+export type TicketPriorityClassification =
+  | 'PRIORIDADE_SEMANA'
+  | 'TRATATIVA_PLANEJADA'
+  | 'PENDENTE'
+  | 'ENCERRADO';
+
+export interface WeeklyPortfolioItem {
+  ticketId: number;
+  title: string;
+  currentGlpiStatus: TicketStatus;
+  targetGlpiStatus:
+    | 'Em Atendimento (Atribuído)'
+    | 'Em Atendimento (Planejado)'
+    | 'Pendente (Mantido)'
+    | 'Solucionado/Fechado (Mantido)';
+  priorityClass: TicketPriorityClassification;
+  category: string;
+  area: string;
+  technicianName?: string;
+  requesterName?: string;
+  openingDate: string;
+  lastHumanActionDate: string;
+  includedAt: string;
+  includedBy: string;
+  completedAt?: string;
+  dailyDatesAppeared: string[];
+  statusInPortfolio: WeeklyPortfolioItemStatus;
+  managerNotes?: string;
+  isExternalPending?: boolean;
+}
+
+export type PendingReviewCategory =
+  | 'PERSISTENTE'
+  | 'REABERTA'
+  | 'NOVA'
+  | 'TERCEIROS'
+  | 'ACORDO_VENCIDO'
+  | 'PRIORIDADE_NAO_CONCLUIDA';
+
+export type PendingManagerDecision =
+  | 'MANTER_PENDENTE'
+  | 'REPLANEJAR'
+  | 'ESCALONAR_GESTAO'
+  | 'SOLICITAR_RETORNO'
+  | 'DEFINIR_PROXIMO_PASSO';
+
+export interface WeeklyPendingReview {
+  id: string;
+  ticketId?: number;
+  title: string;
+  category: PendingReviewCategory;
+  isResolved?: boolean;
+  responsible: string;
+  area: string;
+  daysPending: number;
+  lastUpdate: string;
+  externalDependencyLabel?: string;
+  managerDecision: PendingManagerDecision;
+  managerNote: string;
+}
+
+export type WeeklyAgreementCategory = 'EQUIPE' | 'GESTAO' | 'DEPENDENCIA_EXTERNA';
+
+export interface WeeklyAgreementRecord {
+  id: string;
+  category: WeeklyAgreementCategory;
+  description: string;
+  responsible: string;
+  deadline: string;
+  completionCriterion: string;
+  status: 'PENDENTE' | 'EM_ANDAMENTO' | 'CONCLUIDO' | 'VENCIDO';
+  evidence: string;
+  notes: string;
+  carriedOverFromPrevious?: boolean;
+}
+
+export interface WeeklyProjectOrGmud {
+  id: string;
+  code: string;
+  title: string;
+  type: 'PROJETO' | 'GMUD';
+  responsible: string;
+  phaseOrStatus: string;
+  deadline: string;
+  riskOrAttention: string;
+  relatedTicketId?: number;
+  isRelevantActive: boolean;
+}
+
+export interface WeeklyOperationLogItem {
+  id: string;
+  label: string;
+  endpoint: string;
+  status: 'PENDENTE' | 'EXECUTANDO' | 'SUCESSO' | 'ERRO' | 'SIMULADO_PENDENTE_SYNC';
+  detail: string;
+}
+
+export type WeeklyAlignmentStatus =
+  | 'NAO_INICIADO'
+  | 'RASCUNHO'
+  | 'PLANEJAMENTO_CONFIRMADO'
+  | 'FINALIZADO';
+
+export interface WeeklyTrendPoint {
+  dayLabel: string;
+  opened: number;
+  solved: number;
+  closed: number;
+  pending: number;
+}
+
+export interface WeeklyPreviousResultsSummary {
+  periodLabel: string;
+  openedCount: number;
+  solvedCount: number;
+  closedCount: number;
+  openAtEndCount: number;
+  pendingCount: number;
+  stalled24hCount: number;
+  unassignedCount: number;
+  reopenedCount: number;
+  previousWeekCompletedPrioritiesCount: number;
+  previousWeekTotalPrioritiesCount: number;
+  trendSeries: WeeklyTrendPoint[];
+}
+
+export interface WeeklyPortfolioSession {
+  id: string;
+  weekLabel: string; // ex: 'Semana 45/2026'
+  previousWeekPeriod: string; // ex: '26/10/2026 a 01/11/2026'
+  currentWeekPeriod: string; // ex: '02/11/2026 a 08/11/2026'
+  meetingDate: string; // ex: '06/11/2026'
+  meetingTime: string; // ex: '09:00'
+  managerName: string;
+  participants: string[];
+  status: WeeklyAlignmentStatus;
+  currentStepIndex: number;
+  referencesConfigured: boolean;
+  technicalReferences: TechnicalAreaReference[];
+  goals: WeeklyGoal[];
+  portfolioItems: WeeklyPortfolioItem[]; // Max 5 ATIVA
+  plannedTicketIds: number[]; // Tratativa planejada
+  pendingReviews: WeeklyPendingReview[];
+  agreements: WeeklyAgreementRecord[];
+  projectsOrGmuds: WeeklyProjectOrGmud[];
+  previousWeekResults?: WeeklyPreviousResultsSummary;
+  syncPending: boolean;
+  lastSavedAt?: string;
+  finalizedAt?: string;
+  operationLogs?: WeeklyOperationLogItem[];
+}
+
+export type DailyImpedimentClassification = 'INTERNA' | 'GESTAO' | 'EXTERNA';
+
+export interface DailyActionItem {
+  id: string;
+  description: string;
+  responsible: string;
+  deadline: string;
+  status: 'PENDENTE' | 'EM_ANDAMENTO' | 'CONCLUIDO';
+  completionCriterion: string;
+  relatedTicketId?: number;
+}
+
+export interface DailyImpedimentItem {
+  id: string;
+  title: string;
+  classification: DailyImpedimentClassification;
+  owner: string;
+  impact: string;
+  nextStep: string;
+  relatedTicketId?: number;
+}
+
+export type DailyChallengeStage =
+  | 'ANALISAR'
+  | 'PLANEJAR'
+  | 'DESENVOLVER'
+  | 'HOMOLOGAR'
+  | 'IMPLANTAR';
+
+export interface DailyChallenge {
+  isActive: boolean;
+  title: string;
+  problem: string;
+  proposedSolution: string;
+  participants: string[];
+  currentStage: DailyChallengeStage;
+  evidences: string;
+  status: 'ATIVO' | 'CONCLUIDO' | 'PAUSADO';
+  result: string;
+}
+
+export interface DailySession {
+  id: string;
+  weeklyAlignmentId?: string;
+  weekLabel?: string;
+  date: string;
+  desiredTime: string; // 08:30
+  actualTime: string; // 09:00 ou horário real
+  managerName: string;
+  participants: string[];
+  status: 'RASCUNHO' | 'FINALIZADA';
+  currentStepIndex: number;
+  inheritedReferences: TechnicalAreaReference[];
+  inheritedGoals: WeeklyGoal[];
+  prioritiesOfDay: DailyActionItem[]; // Máx 3 ações
+  impediments: DailyImpedimentItem[];
+  challenge?: DailyChallenge;
+  agreementsReviewed: { agreementId: string; status: string; note: string }[];
+  newActions: DailyActionItem[];
+  fridayReadyForNextWeek: boolean;
+  fridaySummaryNote?: string;
+  syncPending: boolean;
+  lastSavedAt?: string;
+  finalizedAt?: string;
+}
+
+// ==========================================
+// CONTRATOS DE API (FASTAPI / GLPI) + SIMULAÇÃO CONTROLADA
+// ==========================================
+
+export type ApiSimulationMode =
+  | 'DEMO_SYNC_PENDING'
+  | 'LOADING'
+  | 'ERROR'
+  | 'EMPTY'
+  | 'UNAVAILABLE'
+  | 'CONFLICT';
+
+export interface ApiServiceMeta {
+  isSimulation: boolean;
+  syncPending: boolean;
+  mode: ApiSimulationMode;
+  timestamp: string;
+  message?: string;
+}
+
+export interface ApiResult<T> {
+  ok: boolean;
+  status: number;
+  data?: T;
+  error?: {
+    code: string;
+    message: string;
+    details?: string;
+  };
+  meta: ApiServiceMeta;
+}
+
+// 1. GET /api/weekly-alignment/current
+export interface WeeklyAlignmentCurrentResponse {
+  session: WeeklyPortfolioSession | null;
+  previousSessionSummary?: {
+    id: string;
+    weekLabel: string;
+    completedPriorities: WeeklyPortfolioItem[];
+    uncompletedPriorities: WeeklyPortfolioItem[];
+    persistentPendings: WeeklyPendingReview[];
+    previousReferences: TechnicalAreaReference[];
+  };
+}
+
+// 2. GET /api/weekly-alignment/tickets
+export interface WeeklyAlignmentTicketsFilter {
+  area?: string;
+  status?: TicketStatus | 'ALL';
+  category?: string;
+  technician?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  pendingOnly?: boolean;
+  noRecentUpdate?: boolean;
+  search?: string;
+}
+
+export interface WeeklyAlignmentTicketsResponse {
+  tickets: Ticket[];
+  totalCount: number;
+  eligibleForPriorityCount: number;
+  pendingCount: number;
+  closedOrSolvedCount: number;
+}
+
+// 3. POST /api/weekly-alignment/preview
+export interface WeeklyAlignmentPreviewRequest {
+  weeklyAlignmentId: string;
+  currentWeekPeriod: string;
+  selectedPriorityTicketIds: number[];
+  allFilteredOrPoolTicketIds: number[];
+}
+
+export interface WeeklyAlignmentPreviewClassificationItem {
+  ticketId: number;
+  title: string;
+  currentStatus: TicketStatus;
+  classification: TicketPriorityClassification;
+  futureStatusLabel: string;
+  followupText?: string;
+  willChangeStatus: boolean;
+  willSendFollowup: boolean;
+  reason: string;
+}
+
+export interface WeeklyAlignmentPreviewResponse {
+  currentWeekPeriod: string;
+  selectedPrioritiesCount: number;
+  maxPrioritiesAllowed: number;
+  classifications: WeeklyAlignmentPreviewClassificationItem[];
+  plannedOperations: {
+    id: string;
+    label: string;
+    endpoint: string;
+    affectedCount: number;
+  }[];
+}
+
+// 4. POST /api/weekly-alignment/confirm
+export interface WeeklyAlignmentConfirmRequest {
+  session: WeeklyPortfolioSession;
+  finalizeMeeting: boolean;
+}
+
+export interface WeeklyAlignmentConfirmResponse {
+  session: WeeklyPortfolioSession;
+  operationLogs: WeeklyOperationLogItem[];
+  confirmedAt: string;
+  syncPending: boolean;
+}
+
+// 5. GET /api/weekly-alignment/priorities
+export interface WeeklyAlignmentPrioritiesResponse {
+  weeklyAlignmentId: string;
+  weekLabel: string;
+  maxSlots: number;
+  activeItems: WeeklyPortfolioItem[];
+  completedHistoryItems: WeeklyPortfolioItem[];
+  reopenedItems: WeeklyPortfolioItem[];
+  availableSlots: number;
+}
+
+// 6. GET /api/daily/current
+export interface DailyCurrentResponse {
+  dailySession: DailySession | null;
+  activeWeeklySession: WeeklyPortfolioSession | null;
+}
+
+// 7. GET /api/daily/priorities
+export interface DailyPrioritiesResponse {
+  weeklyAlignmentId: string;
+  activeItems: WeeklyPortfolioItem[];
+  completedHistoryItems: WeeklyPortfolioItem[];
+  reopenedItems: WeeklyPortfolioItem[];
+  availableSlots: number;
+  eligibleTicketsForSlotFill: Ticket[];
+}
+
+// 8. POST /api/daily/priorities
+export interface DailyAddPriorityRequest {
+  weeklyAlignmentId: string;
+  dailyDate: string;
+  ticketIds: number[];
+  includedBy: string;
+}
+
+export interface DailyAddPriorityResponse {
+  addedItems: WeeklyPortfolioItem[];
+  updatedPortfolio: WeeklyPortfolioItem[];
+  availableSlotsAfter: number;
+  followupPreviewText: string;
+}
+
+// 9. GET /api/daily/pending
+export interface DailyPendingResponse {
+  items: WeeklyPendingReview[];
+  externalCount: number;
+  internalCount: number;
+}
+
+// 10. GET /api/daily/indicators
+export interface DailyIndicatorsResponse {
+  referenceDate: string;
+  yesterday: {
+    newCount: number;
+    solvedCount: number;
+    closedCount: number;
+    netDelta: number;
+    matchingTicketIds: {
+      newIds: number[];
+      solvedIds: number[];
+      closedIds: number[];
+    };
+  };
+  today: {
+    openCount: number;
+    pendingCount: number;
+    stalled24hCount: number;
+    unassignedCount: number;
+    matchingTicketIds: {
+      openIds: number[];
+      pendingIds: number[];
+      stalled24hIds: number[];
+      unassignedIds: number[];
+    };
+  };
+  goalsProgress: WeeklyGoal[];
+}
+
+// 11. POST /api/daily/finalize
+export interface DailyFinalizeRequest {
+  dailySession: DailySession;
+  updatedPortfolioItems?: WeeklyPortfolioItem[];
+}
+
+export interface DailyFinalizeResponse {
+  dailySession: DailySession;
+  finalizedAt: string;
+  syncPending: boolean;
+}
+
 

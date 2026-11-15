@@ -1,5 +1,11 @@
 import jsPDF from 'jspdf';
-import { FormalAlignment, ManagerialFeedback } from '../types';
+import {
+  FormalAlignment,
+  ManagerialFeedback,
+  WeeklyPortfolioSession,
+  DailySession,
+  WeeklyPreviousResultsSummary
+} from '../types';
 
 /**
  * Utilitário profissional de geração de documentos em formato PDF para
@@ -821,3 +827,409 @@ export function generateFeedbackPDF(feedback: ManagerialFeedback, download: bool
 
   return doc;
 }
+
+/**
+ * Gera PDF estruturado da Reunião de Alinhamento Semanal (TPL-02)
+ */
+export function generateWeeklyAlignmentPDF(
+  session: WeeklyPortfolioSession,
+  results?: WeeklyPreviousResultsSummary,
+  download: boolean = true
+): jsPDF {
+  const doc = new jsPDF({
+    orientation: 'portrait',
+    unit: 'mm',
+    format: 'a4'
+  });
+
+  const pageWidth = 210;
+  const pageHeight = 297;
+  const marginX = 14;
+  const contentWidth = 182;
+  const docCode = `ALN-SEM-${session.weekLabel.replace(/[^0-9A-Za-z]/g, '-')}`;
+  let currentY = 32;
+
+  const ensureSpace = (needed: number) => {
+    if (currentY + needed > pageHeight - 20) {
+      doc.addPage();
+      drawInstitutionalHeader(doc, docCode, doc.getNumberOfPages());
+      currentY = 32;
+    }
+  };
+
+  drawInstitutionalHeader(doc, docCode, 1);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.setTextColor(15, 23, 42);
+  doc.text(`ATA DE ALINHAMENTO SEMANAL — ${session.weekLabel.toUpperCase()}`, pageWidth / 2, currentY, { align: 'center' });
+  currentY += 5;
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.5);
+  doc.setTextColor(71, 85, 105);
+  doc.text(
+    `Semana Anterior: ${session.previousWeekPeriod} | Semana Corrente: ${session.currentWeekPeriod}`,
+    pageWidth / 2,
+    currentY,
+    { align: 'center' }
+  );
+  currentY += 7;
+
+  // Box metadados
+  doc.setFillColor(248, 250, 252);
+  doc.setDrawColor(226, 232, 240);
+  doc.roundedRect(marginX, currentY, contentWidth, 16, 1.5, 1.5, 'FD');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.5);
+  doc.setTextColor(71, 85, 105);
+  doc.text(`DATA/HORA: ${session.meetingDate} ${session.meetingTime}`, marginX + 3, currentY + 5);
+  doc.text(`GESTOR: ${session.managerName}`, marginX + 75, currentY + 5);
+  doc.text(`STATUS: ${session.status}`, marginX + 145, currentY + 5);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(30, 41, 59);
+  const partLine = doc.splitTextToSize(`Participantes: ${session.participants.join(', ') || 'Não informados'}`, contentWidth - 6);
+  doc.text(partLine[0], marginX + 3, currentY + 11.5);
+  currentY += 21;
+
+  if (results) {
+    ensureSpace(22);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.setTextColor(19, 79, 159);
+    doc.text('1. RESULTADOS DA SEMANA ANTERIOR', marginX, currentY);
+    currentY += 4.5;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(30, 41, 59);
+    doc.text(
+      `Abertos: ${results.openedCount} · Solucionados: ${results.solvedCount} · Fechados: ${results.closedCount} · Em aberto: ${results.openAtEndCount} · Pendentes: ${results.pendingCount} · >24h sem atualização: ${results.stalled24hCount} · Sem técnico: ${results.unassignedCount} · Reabertos: ${results.reopenedCount}`,
+      marginX,
+      currentY
+    );
+    currentY += 7;
+  }
+
+  // Referências Técnicas
+  ensureSpace(30);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9.5);
+  doc.setTextColor(19, 79, 159);
+  doc.text('2. SITUAÇÃO DAS ÁREAS E REFERÊNCIAS TÉCNICAS', marginX, currentY);
+  currentY += 4.5;
+
+  session.technicalReferences.forEach(ref => {
+    ensureSpace(16);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(15, 23, 42);
+    doc.text(`${ref.areaLabel} — Referência: ${ref.referenceName || 'Não definida'}`, marginX, currentY);
+    currentY += 3.5;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(51, 65, 85);
+    const lines = doc.splitTextToSize(
+      `Entregas: ${ref.deliveries || '—'} | Pendências: ${ref.pendings || '—'} | Impedimentos: ${ref.impediments || '—'} | Prioridades: ${ref.priorities || '—'}`,
+      contentWidth - 4
+    );
+    doc.text(lines, marginX + 2, currentY);
+    currentY += lines.length * 3.6 + 2.5;
+  });
+
+  // Metas
+  ensureSpace(22);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9.5);
+  doc.setTextColor(19, 79, 159);
+  doc.text('3. METAS DA SEMANA', marginX, currentY);
+  currentY += 4.5;
+
+  if (session.goals.length === 0) {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(100, 116, 139);
+    doc.text('Nenhuma meta registrada para a semana.', marginX, currentY);
+    currentY += 5;
+  } else {
+    session.goals.forEach((g, idx) => {
+      ensureSpace(12);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(15, 23, 42);
+      doc.text(`${idx + 1}. ${g.description}`, marginX, currentY);
+      currentY += 3.5;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.5);
+      doc.setTextColor(71, 85, 105);
+      doc.text(`Indicador: ${g.indicator} | Alvo: ${g.expectedValue} | Resp.: ${g.responsible} | Prazo: ${g.deadline}`, marginX + 2, currentY);
+      currentY += 4.5;
+    });
+  }
+
+  // Carteira de Prioridades (máx 5)
+  ensureSpace(24);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9.5);
+  doc.setTextColor(19, 79, 159);
+  doc.text('4. PRIORIDADES DA SEMANA (CARTEIRA COMPARTILHADA)', marginX, currentY);
+  currentY += 4.5;
+
+  const activeItems = session.portfolioItems.filter(p => p.statusInPortfolio === 'ATIVA');
+  if (activeItems.length === 0) {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(100, 116, 139);
+    doc.text('Nenhum chamado selecionado na carteira ativa de prioridades.', marginX, currentY);
+    currentY += 5;
+  } else {
+    activeItems.forEach((p, idx) => {
+      ensureSpace(11);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(15, 23, 42);
+      doc.text(`${idx + 1}. #${p.ticketId} — ${p.title.slice(0, 82)}`, marginX, currentY);
+      currentY += 3.5;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.2);
+      doc.setTextColor(71, 85, 105);
+      doc.text(`Área: ${p.area} | Técnico: ${p.technicianName || 'Sem técnico'} | Status futuro: ${p.targetGlpiStatus}`, marginX + 2, currentY);
+      currentY += 4.5;
+    });
+  }
+
+  // Acordos
+  ensureSpace(20);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9.5);
+  doc.setTextColor(19, 79, 159);
+  doc.text('5. ACORDOS E RESPONSABILIDADES', marginX, currentY);
+  currentY += 4.5;
+
+  if (session.agreements.length === 0) {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(100, 116, 139);
+    doc.text('Nenhum acordo registrado.', marginX, currentY);
+    currentY += 5;
+  } else {
+    session.agreements.forEach(ag => {
+      ensureSpace(10);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.5);
+      doc.setTextColor(15, 23, 42);
+      doc.text(`[${ag.category}] ${ag.description}`, marginX, currentY);
+      currentY += 3.5;
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(71, 85, 105);
+      doc.text(`Resp.: ${ag.responsible} | Prazo: ${ag.deadline} | Status: ${ag.status} | Critério: ${ag.completionCriterion}`, marginX + 2, currentY);
+      currentY += 4.5;
+    });
+  }
+
+  if (session.syncPending) {
+    ensureSpace(12);
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(7.5);
+    doc.setTextColor(180, 83, 9);
+    doc.text('Aviso: Registro gerado em Modo Demonstração Local — Sincronização pendente com backend FastAPI/GLPI.', marginX, currentY + 2);
+  }
+
+  const totalPages = doc.getNumberOfPages();
+  for (let i = 1; i <= totalPages; i++) {
+    doc.setPage(i);
+    drawInstitutionalHeader(doc, docCode, i, totalPages);
+    drawInstitutionalFooter(doc, docCode, i, totalPages);
+  }
+
+  if (download) {
+    doc.save(`${docCode}_${session.meetingDate.replace(/\//g, '-')}.pdf`);
+  }
+
+  return doc;
+}
+
+/**
+ * Gera PDF estruturado da Daily Operacional (TPL-01)
+ */
+export function generateDailyMeetingPDF(
+  daily: DailySession,
+  weeklySession?: WeeklyPortfolioSession | null,
+  download: boolean = true
+): jsPDF {
+  const doc = new jsPDF({
+    orientation: 'portrait',
+    unit: 'mm',
+    format: 'a4'
+  });
+
+  const pageWidth = 210;
+  const pageHeight = 297;
+  const marginX = 14;
+  const contentWidth = 182;
+  const docCode = `DAILY-${daily.date.replace(/\//g, '-')}`;
+  let currentY = 32;
+
+  const ensureSpace = (needed: number) => {
+    if (currentY + needed > pageHeight - 20) {
+      doc.addPage();
+      drawInstitutionalHeader(doc, docCode, doc.getNumberOfPages());
+      currentY = 32;
+    }
+  };
+
+  drawInstitutionalHeader(doc, docCode, 1);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.setTextColor(15, 23, 42);
+  doc.text(`DAILY OPERACIONAL DE TI — ${daily.date}`, pageWidth / 2, currentY, { align: 'center' });
+  currentY += 5;
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.5);
+  doc.setTextColor(71, 85, 105);
+  doc.text(
+    `Semana Vinculada: ${weeklySession?.weekLabel || daily.weekLabel || 'Sem vínculo semanal'} | Horário Alvo: ${daily.desiredTime} (Real: ${daily.actualTime})`,
+    pageWidth / 2,
+    currentY,
+    { align: 'center' }
+  );
+  currentY += 7;
+
+  doc.setFillColor(248, 250, 252);
+  doc.setDrawColor(226, 232, 240);
+  doc.roundedRect(marginX, currentY, contentWidth, 14, 1.5, 1.5, 'FD');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.5);
+  doc.setTextColor(71, 85, 105);
+  doc.text(`GESTOR: ${daily.managerName}`, marginX + 3, currentY + 5);
+  doc.text(`STATUS: ${daily.status}`, marginX + 145, currentY + 5);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(30, 41, 59);
+  doc.text(`Participantes: ${daily.participants.join(', ') || 'Não informados'}`, marginX + 3, currentY + 10.5);
+  currentY += 19;
+
+  // Carteira Semanal
+  ensureSpace(24);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9.5);
+  doc.setTextColor(19, 79, 159);
+  doc.text('1. CARTEIRA DE PRIORIDADES DA SEMANA', marginX, currentY);
+  currentY += 4.5;
+
+  const activeItems = (weeklySession?.portfolioItems || []).filter(p => p.statusInPortfolio === 'ATIVA');
+  const completedItems = (weeklySession?.portfolioItems || []).filter(p => p.statusInPortfolio === 'CONCLUIDA');
+
+  activeItems.forEach((p, idx) => {
+    ensureSpace(9);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.8);
+    doc.setTextColor(15, 23, 42);
+    doc.text(`${idx + 1}. #${p.ticketId} — ${p.title.slice(0, 82)}`, marginX, currentY);
+    currentY += 3.5;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.setTextColor(71, 85, 105);
+    doc.text(`Status: ${p.currentGlpiStatus} | Técnico: ${p.technicianName || 'Sem técnico'} | Área: ${p.area}`, marginX + 2, currentY);
+    currentY += 4;
+  });
+
+  if (completedItems.length > 0) {
+    ensureSpace(10);
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(7.5);
+    doc.setTextColor(16, 149, 73);
+    doc.text(`Concluídos na semana (${completedItems.length}): ${completedItems.map(c => `#${c.ticketId}`).join(', ')}`, marginX, currentY);
+    currentY += 5;
+  }
+
+  // Prioridades do Dia
+  ensureSpace(20);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9.5);
+  doc.setTextColor(19, 79, 159);
+  doc.text('2. PRIORIDADES E AÇÕES DO DIA (MÁX. 3)', marginX, currentY);
+  currentY += 4.5;
+
+  daily.prioritiesOfDay.forEach((act, idx) => {
+    ensureSpace(10);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.8);
+    doc.setTextColor(15, 23, 42);
+    doc.text(`${idx + 1}. ${act.description}`, marginX, currentY);
+    currentY += 3.5;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.setTextColor(71, 85, 105);
+    doc.text(`Resp.: ${act.responsible} | Prazo: ${act.deadline} | Status: ${act.status}`, marginX + 2, currentY);
+    currentY += 4.2;
+  });
+
+  // Impedimentos
+  ensureSpace(18);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9.5);
+  doc.setTextColor(19, 79, 159);
+  doc.text('3. IMPEDIMENTOS CLASSIFICADOS', marginX, currentY);
+  currentY += 4.5;
+
+  if (daily.impediments.length === 0) {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(100, 116, 139);
+    doc.text('Nenhum impedimento ativo registrado.', marginX, currentY);
+    currentY += 5;
+  } else {
+    daily.impediments.forEach(imp => {
+      ensureSpace(10);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.5);
+      doc.setTextColor(15, 23, 42);
+      doc.text(`[${imp.classification}] ${imp.title}`, marginX, currentY);
+      currentY += 3.5;
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(71, 85, 105);
+      doc.text(`Resp.: ${imp.owner} | Próximo passo: ${imp.nextStep}`, marginX + 2, currentY);
+      currentY += 4.2;
+    });
+  }
+
+  // Desafio do Dia (se ativo)
+  if (daily.challenge?.isActive) {
+    ensureSpace(16);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.setTextColor(19, 79, 159);
+    doc.text('4. DESAFIO DO DIA', marginX, currentY);
+    currentY += 4.5;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(30, 41, 59);
+    doc.text(`${daily.challenge.title} — Etapa: ${daily.challenge.currentStage} (${daily.challenge.status})`, marginX, currentY);
+    currentY += 5;
+  }
+
+  if (daily.syncPending) {
+    ensureSpace(10);
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(7.5);
+    doc.setTextColor(180, 83, 9);
+    doc.text('Aviso: Registro gerado em Modo Demonstração Local — Sincronização pendente com backend FastAPI/GLPI.', marginX, currentY + 2);
+  }
+
+  const totalPages = doc.getNumberOfPages();
+  for (let i = 1; i <= totalPages; i++) {
+    doc.setPage(i);
+    drawInstitutionalHeader(doc, docCode, i, totalPages);
+    drawInstitutionalFooter(doc, docCode, i, totalPages);
+  }
+
+  if (download) {
+    doc.save(`${docCode}_Daily_Operacional_HEAL.pdf`);
+  }
+
+  return doc;
+}
+

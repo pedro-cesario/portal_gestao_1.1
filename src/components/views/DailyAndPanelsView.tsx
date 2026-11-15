@@ -36,7 +36,13 @@ import {
   DevelopmentCommitment,
   DevelopmentCommitmentStatus,
   ManagedProject,
-  ProjectTaskStatus
+  ProjectTaskStatus,
+  Ticket,
+  Technician,
+  WeeklyPortfolioSession,
+  DailySession,
+  FormalAlignment,
+  ManagerialFeedback
 } from '../../types';
 import { TemplateSyntheticDashboard } from '../panels/TemplateSyntheticDashboard';
 import { TemplateDetailDrawer } from '../panels/TemplateDetailDrawer';
@@ -47,12 +53,14 @@ import { AgreementsTrackingDrawer } from '../panels/AgreementsTrackingDrawer';
 import { RegisterImprovementCommitmentModal } from '../panels/RegisterImprovementCommitmentModal';
 import { DevelopmentPlansDrawer } from '../panels/DevelopmentPlansDrawer';
 import { ProjectManagementDrawer } from '../panels/ProjectManagementDrawer';
-import { FormalAlignment, ManagerialFeedback } from '../../types';
 import { RegisterFeedbackModal } from '../panels/RegisterFeedbackModal';
 import { RegisterAlignmentModal } from '../panels/RegisterAlignmentModal';
 import { FeedbackAndAlignmentsDrawer } from '../panels/FeedbackAndAlignmentsDrawer';
 import { DocumentPreviewModal } from '../panels/DocumentPreviewModal';
 import { AiAlignmentPreparationModal } from '../panels/AiAlignmentPreparationModal';
+import { WeeklyAlignmentPresentationModal } from '../meetings/WeeklyAlignmentPresentationModal';
+import { DailyOperacionalPresentationModal } from '../meetings/DailyOperacionalPresentationModal';
+import { MAX_WEEKLY_PRIORITIES, reconcileWeeklyPortfolioWithGlpi } from '../../utils/weeklyDailyRules';
 
 interface DailyAndPanelsViewProps {
   savedPanels: ArtifactPanel[];
@@ -93,6 +101,19 @@ interface DailyAndPanelsViewProps {
   onNavigateToAgente: (prefillPrompt?: string) => void;
   onOpenTicketById: (ticketId: number) => void;
   onUpdatePanel?: (updatedPanel: ArtifactPanel) => void;
+  tickets?: Ticket[];
+  technicians?: Technician[];
+  isDarkMode?: boolean;
+  onToggleTheme?: () => void;
+  weeklySession?: WeeklyPortfolioSession;
+  previousWeeklySession?: WeeklyPortfolioSession | null;
+  weeklyHistory?: WeeklyPortfolioSession[];
+  onUpdateWeeklySession?: (updated: WeeklyPortfolioSession) => void;
+  onFinalizeWeeklySession?: (finalized: WeeklyPortfolioSession) => void;
+  dailySession?: DailySession;
+  dailyHistory?: DailySession[];
+  onUpdateDailySession?: (updated: DailySession) => void;
+  onFinalizeDailySession?: (finalized: DailySession) => void;
 }
 
 export const DailyAndPanelsView: React.FC<DailyAndPanelsViewProps> = ({
@@ -121,7 +142,20 @@ export const DailyAndPanelsView: React.FC<DailyAndPanelsViewProps> = ({
   currentUser,
   onNavigateToAgente,
   onOpenTicketById,
-  onUpdatePanel
+  onUpdatePanel,
+  tickets = [],
+  technicians = [],
+  isDarkMode = false,
+  onToggleTheme = () => {},
+  weeklySession,
+  previousWeeklySession = null,
+  weeklyHistory = [],
+  onUpdateWeeklySession = () => {},
+  onFinalizeWeeklySession = () => {},
+  dailySession,
+  dailyHistory = [],
+  onUpdateDailySession = () => {},
+  onFinalizeDailySession = () => {}
 }) => {
   const [selectedPanel, setSelectedPanel] = useState<ArtifactPanel | null>(null);
   const [templateFilter, setTemplateFilter] = useState<string>('all');
@@ -136,6 +170,10 @@ export const DailyAndPanelsView: React.FC<DailyAndPanelsViewProps> = ({
   const [isRegisterCommitmentOpen, setIsRegisterCommitmentOpen] = useState<boolean>(false);
   const [isDevelopmentPlansOpen, setIsDevelopmentPlansOpen] = useState<boolean>(false);
   const [isProjectManagementOpen, setIsProjectManagementOpen] = useState<boolean>(false);
+
+  // Apresentações Guiadas Integradas (Alinhamento Semanal 8 etapas + Daily 6 etapas)
+  const [isWeeklyMeetingModalOpen, setIsWeeklyMeetingModalOpen] = useState<boolean>(false);
+  const [isDailyMeetingModalOpen, setIsDailyMeetingModalOpen] = useState<boolean>(false);
   
   // TPL-03 Feedback e Alinhamentos
   const [isRegisterFeedbackOpen, setIsRegisterFeedbackOpen] = useState<boolean>(false);
@@ -148,6 +186,10 @@ export const DailyAndPanelsView: React.FC<DailyAndPanelsViewProps> = ({
   const [selectedFeedbackForPreview, setSelectedFeedbackForPreview] = useState<ManagerialFeedback | null>(null);
 
   const [activePanelForModal, setActivePanelForModal] = useState<ArtifactPanel | null>(null);
+
+  const portfolioPreviewStats = weeklySession
+    ? reconcileWeeklyPortfolioWithGlpi(weeklySession.portfolioItems, tickets, dailySession?.date || '06/11/2026')
+    : null;
 
   const handlePreviewAlignment = (aln: FormalAlignment) => {
     setSelectedAlignmentForPreview(aln);
@@ -251,6 +293,76 @@ export const DailyAndPanelsView: React.FC<DailyAndPanelsViewProps> = ({
               </button>
             </div>
           </div>
+
+          {/* ATALHOS DIRETOS PARA CONDUÇÃO DAS REUNIÕES GUIADAS (TPL-02 E TPL-01 INTEGRADOS) */}
+          {(weeklySession || dailySession) && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 shrink-0">
+              {weeklySession && (
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3 flex items-center justify-between gap-3">
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex items-center gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                      <span className="font-bold text-[#134F9F] dark:text-blue-400">TPL-02 · ALINHAMENTO SEMANAL</span>
+                      <span>·</span>
+                      <span>{weeklySession.weekLabel}</span>
+                      <span>·</span>
+                      <span>{weeklySession.status}</span>
+                    </div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                      8 etapas guiadas · Carteira de {portfolioPreviewStats?.activeItems.length ?? 0}/{MAX_WEEKLY_PRIORITIES} prioridades
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Período: <span className="font-mono">{weeklySession.currentWeekPeriod}</span> · Metas:{' '}
+                      <span className="font-mono">{weeklySession.goals.length}</span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsWeeklyMeetingModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-md bg-[#134F9F] hover:bg-blue-800 text-white shrink-0 cursor-pointer"
+                  >
+                    <Layers className="w-3.5 h-3.5" />
+                    <span>
+                      {weeklySession.status === 'RASCUNHO' ? 'Continuar Alinhamento' : 'Iniciar Alinhamento'}
+                    </span>
+                  </button>
+                </div>
+              )}
+
+              {dailySession && (
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3 flex items-center justify-between gap-3">
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex items-center gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                      <span className="font-bold text-[#134F9F] dark:text-blue-400">TPL-01 · DAILY OPERACIONAL</span>
+                      <span>·</span>
+                      <span>{dailySession.date}</span>
+                      <span>·</span>
+                      <span>{dailySession.status}</span>
+                    </div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                      6 etapas guiadas · {portfolioPreviewStats?.activeItems.length ?? 0} ativas / {portfolioPreviewStats?.availableSlots ?? MAX_WEEKLY_PRIORITIES} vagas
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Horário alvo: <span className="font-mono">{dailySession.desiredTime}</span> · Real:{' '}
+                      <span className="font-mono">{dailySession.actualTime}</span> · Ações do dia:{' '}
+                      <span className="font-mono">{dailySession.prioritiesOfDay.length}/3</span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsDailyMeetingModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-md bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 cursor-pointer"
+                  >
+                    <Presentation className="w-3.5 h-3.5" />
+                    <span>
+                      {dailySession.status === 'RASCUNHO' ? 'Continuar Daily' : 'Iniciar Daily'}
+                    </span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Barra de Filtros e Busca do Catálogo */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs shrink-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-2">
@@ -666,6 +778,47 @@ export const DailyAndPanelsView: React.FC<DailyAndPanelsViewProps> = ({
           onCollectManagerSignature={onCollectManagerSignature}
           onArchivePhysical={onArchivePhysical}
           currentUser={currentUser ? { name: currentUser.name, role: currentUser.role, id: currentUser.id } : undefined}
+        />
+      )}
+
+      {/* MODO APRESENTAÇÃO COMPLETO: ALINHAMENTO SEMANAL (8 ETAPAS) */}
+      {isWeeklyMeetingModalOpen && weeklySession && (
+        <WeeklyAlignmentPresentationModal
+          isOpen={isWeeklyMeetingModalOpen}
+          session={weeklySession}
+          previousSession={previousWeeklySession}
+          historySessions={[weeklySession, ...weeklyHistory]}
+          tickets={tickets}
+          technicians={technicians}
+          isDarkMode={isDarkMode}
+          onToggleTheme={onToggleTheme}
+          onUpdateSession={onUpdateWeeklySession}
+          onFinalizeSession={onFinalizeWeeklySession}
+          onOpenTicketById={onOpenTicketById}
+          onClose={() => setIsWeeklyMeetingModalOpen(false)}
+        />
+      )}
+
+      {/* MODO APRESENTAÇÃO COMPLETO: DAILY OPERACIONAL (6 ETAPAS) */}
+      {isDailyMeetingModalOpen && dailySession && (
+        <DailyOperacionalPresentationModal
+          isOpen={isDailyMeetingModalOpen}
+          dailySession={dailySession}
+          weeklySession={weeklySession || null}
+          historyDailies={[dailySession, ...dailyHistory]}
+          tickets={tickets}
+          technicians={technicians}
+          isDarkMode={isDarkMode}
+          onToggleTheme={onToggleTheme}
+          onUpdateDaily={onUpdateDailySession}
+          onFinalizeDaily={onFinalizeDailySession}
+          onUpdateWeeklySession={onUpdateWeeklySession}
+          onOpenWeeklyAlignment={() => {
+            setIsDailyMeetingModalOpen(false);
+            setIsWeeklyMeetingModalOpen(true);
+          }}
+          onOpenTicketById={onOpenTicketById}
+          onClose={() => setIsDailyMeetingModalOpen(false)}
         />
       )}
     </div>
